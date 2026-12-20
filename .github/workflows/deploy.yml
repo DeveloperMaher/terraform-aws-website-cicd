@@ -11,7 +11,7 @@ env:
   AWS_DEFAULT_REGION: "eu-central-1"
 
 jobs:
-  # المرحلة الأولى: الفحص والتخطيط (تعمل تلقائياً بدون موافقة)
+  # Phase 1: Inspection and Planning (Runs automatically without approval)
   plan:
     name: Terraform Plan
     runs-on: ubuntu-latest
@@ -35,19 +35,19 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -out=tfplan
 
-      # حفظ ملف الخطة لنقله للمرحلة التالية بأمان
+      # Save the plan file to safely pass it to the next phase  
       - name: Upload Plan Artifact
         uses: actions/upload-artifact@v4
         with:
           name: tfplan
           path: terraform/tfplan
 
-  # المرحلة الثانية: التنفيذ الفعلي (تنتظر موافقتك اليدوية كـ Admin)
+  # Phase 2: Actual Execution (Awaiting your manual approval as Admin)
   apply:
     name: Terraform Apply
     needs: plan
     runs-on: ubuntu-latest
-    environment: production # <--- هذا السطر هو الذي يوقف العمل ويطلب موافقتك!
+    environment: production # <--- This is the line that pauses the workflow and asks for your approval!
     defaults:
       run:
         working-directory: ./terraform
@@ -62,7 +62,7 @@ jobs:
       - name: Terraform Init
         run: terraform init
 
-      # تحميل نفس الخطة التي راجعتها ووافقت عليها
+      # Load the same plan you reviewed and approved
       - name: Download Plan Artifact
         uses: actions/download-artifact@v4
         with:
